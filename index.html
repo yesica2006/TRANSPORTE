@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIAI Transporte - Sistema de Acceso</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+
+    <div id="login-screen" class="login-container">
+        <div id="box-login" class="login-box">
+            <img src="imagenes/iconografia.png" class="login-logo-img" alt="Logo KIAI">
+            <h2>KIAI Transporte</h2>
+            <p>Seleccione su perfil e inicie sesión</p>
+
+            <div class="role-selector">
+                <div class="role-option active" id="opt-admin" onclick="seleccionarPerfil('admin')">
+                    <i class="ph ph-shield-check"></i>
+                    <span>Administrador</span>
+                </div>
+                <div class="role-option" id="opt-despachador" onclick="seleccionarPerfil('despachador')">
+                    <i class="ph ph-truck"></i>
+                    <span>Despachador</span>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label id="label-user">NIT de Usuario</label>
+                <input type="text" id="login-nit" placeholder="Ej: 901337751">
+            </div>
+            <div class="input-group">
+                <label>Contraseña</label>
+                <input type="password" id="login-pass" placeholder="••••••••">
+            </div>
+
+            <button onclick="intentarLogin()" class="btn-primary btn-login">Acceder al Sistema</button>
+            
+            <div class="login-options-clean">
+                <a href="#" onclick="alert('Contacte al administrador del sistema para restablecer su clave.')">¿No puede ingresar?</a>
+            </div>
+            
+            <p id="login-error" class="error-msg"></p>
+        </div>
+    </div>
+
+    <div id="main-app" class="container hidden">
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="imagenes/iconografia.png" class="logo-img-nueva" alt="Logo">
+                <span class="logo-text-fixed">kiai<strong>Transporte</strong></span>
+            </div>
+
+            <div class="user-profile">
+                <div class="avatar-container">
+                    <img id="user-photo" src="https://ui-avatars.com/api/?name=Admin+Kiai&background=0066FF&color=fff" 
+                         alt="Perfil" onclick="cambiarFotoPerfil()" style="cursor: pointer;">
+                    
+                    <label class="photo-edit">
+                        <i class="ph ph-camera"></i>
+                        <input type="file" id="upload-photo" accept="image/*" style="display:none" onchange="actualizarFotoPerfil(event)">
+                    </label>
+                </div>
+                <div class="user-details">
+                    <p id="display-nit">NIT: ---</p>
+                    <span id="display-rol" style="display: block; font-size: 0.75rem; text-transform: uppercase; color: #EF7B18;">Cargando...</span>
+                    <div style="display: flex; gap: 10px; margin-top: 5px;">
+                        <div onclick="borrarFoto()" style="font-size: 10px; color: #000; cursor: pointer; text-decoration: underline; font-weight: bold;">Borrar foto</div>
+                        <div onclick="abrirModalGeneral('modal-mi-password')" style="font-size: 10px; color: #EF7B18; cursor: pointer; text-decoration: underline; font-weight: bold;">Cambiar Clave</div>
+                    </div>
+                </div>
+            </div>
+
+            <nav id="sidebar-nav"></nav>
+
+            <button class="btn-logout" onclick="logout()">
+                <i class="ph ph-sign-out"></i> Salir del Sistema
+            </button>
+        </aside>
+
+        <main class="content">
+            <header>
+                <h1 id="view-title">Bienvenido</h1>
+                <div class="header-badge">SISTEMA OPERATIVO</div>
+            </header>
+
+            <div id="view-container">
+                <div class="card">Seleccione un módulo para comenzar.</div>
+            </div>
+        </main>
+    </div>
+
+    <div id="modal-vehiculo" class="modal-overlay hidden">
+        <div class="modal-card">
+            <h3>Ingresar Nueva Placa</h3>
+            <div class="input-group">
+                <label>Número de Placa</label>
+                <input type="text" id="vh-placa" placeholder="ABC-123">
+            </div>
+            <div class="input-group">
+                <label>Modelo / Año</label>
+                <input type="text" id="vh-modelo" placeholder="2024">
+            </div>
+            <div class="input-group-check">
+                <input type="checkbox" id="vh-estado" checked>
+                <label for="vh-estado">Vehículo Autorizado en SICOV</label>
+            </div>
+            <div class="modal-buttons">
+                <button onclick="cerrarModalGeneral('modal-vehiculo')" class="btn-sec">Cancelar</button>
+                <button onclick="guardarVehiculoNuevo()" class="btn-pri">Guardar Vehículo</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-conductor" class="modal-overlay hidden">
+        <div class="modal-card">
+            <h3 style="border-bottom: 2px solid #EF7B18; padding-bottom: 10px;">Registrar Nuevo Conductor</h3>
+            <div class="input-group">
+                <label>Nombre Completo</label>
+                <input type="text" id="cd-nombre" placeholder="Nombre del conductor">
+            </div>
+            <div class="input-group">
+                <label>Cédula de Ciudadanía</label>
+                <input type="text" id="cd-cedula" placeholder="1000xxxxxx">
+            </div>
+            <div class="input-group">
+                <label>Placa que va a manejar</label>
+                <input type="text" id="cd-placa" placeholder="ABC-123">
+            </div>
+            <div class="input-group-check">
+                <input type="checkbox" id="cd-estado" checked>
+                <label for="cd-estado">Documentación Vigente</label>
+            </div>
+            <div class="modal-buttons">
+                <button onclick="cerrarModalGeneral('modal-conductor')" class="btn-sec">Cancelar</button>
+                <button onclick="guardarConductorNuevo()" class="btn-pri" style="background-color: #EF7B18;">Registrar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-pasajero" class="modal-overlay hidden">
+        <div class="modal-card">
+            <h3 style="border-bottom: 2px solid #EF7B18; padding-bottom: 10px;">Nueva Venta de Tiquete</h3>
+            <div class="input-group">
+                <label>Nombre Completo</label>
+                <input type="text" id="ps-nombre" placeholder="Nombre del pasajero">
+            </div>
+            <div class="input-group">
+                <label>Cédula</label>
+                <input type="text" id="ps-cedula" placeholder="CC / Pasaporte">
+            </div>
+            <div class="input-group">
+                <label>Celular</label>
+                <input type="text" id="ps-celular" placeholder="300 xxx xxxx">
+            </div>
+            <div class="input-group">
+                <label>Destino</label>
+                <input type="text" id="ps-destino" placeholder="Ciudad de destino">
+            </div>
+            <div class="input-group">
+                <label>Valor $</label>
+                <input type="text" id="ps-valor" placeholder="0.000">
+            </div>
+            <div class="modal-buttons">
+                <button onclick="cerrarModalGeneral('modal-pasajero')" class="btn-sec">Cancelar</button>
+                <button onclick="guardarPasajeroNuevo()" class="btn-pri" style="background-color: #EF7B18;">Guardar Tiquete</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-nuevo-trabajador" class="modal-overlay hidden">
+        <div class="modal-card">
+            <h3 style="border-bottom: 2px solid #EF7B18; padding-bottom: 10px;">Gestión de Trabajador</h3>
+            <div class="input-group">
+                <label>Nombre del Trabajador</label>
+                <input type="text" id="reg-nombre" placeholder="Nombre completo">
+            </div>
+            <div class="input-group">
+                <label>Usuario / Cédula / NIT</label>
+                <input type="text" id="reg-nit" placeholder="Este será su usuario">
+            </div>
+            <div class="input-group">
+                <label>Contraseña de Acceso</label>
+                <input type="text" id="reg-pass" placeholder="Asigne una clave">
+            </div>
+            <div class="input-group">
+                <label>Rol en el Sistema</label>
+                <select id="reg-rol" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd;">
+                    <option value="despachador">Despachador</option>
+                    <option value="admin">Administrador</option>
+                </select>
+            </div>
+            <div class="input-group-check">
+                <input type="checkbox" id="reg-estado" checked>
+                <label for="reg-estado">Usuario Activo (Permitir acceso)</label>
+            </div>
+            <div class="modal-buttons">
+                <button onclick="cerrarModalGeneral('modal-nuevo-trabajador')" class="btn-sec">Cancelar</button>
+                <button onclick="guardarTrabajadorNuevo()" class="btn-pri" style="background-color: #EF7B18;">Guardar Usuario</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-mi-password" class="modal-overlay hidden">
+        <div class="modal-card">
+            <h3>Seguridad de Perfil</h3>
+            <div class="input-group">
+                <label>Nueva Contraseña</label>
+                <input type="password" id="mi-nueva-pass" placeholder="Mínimo 6 caracteres">
+            </div>
+            <div class="modal-buttons">
+                <button onclick="cerrarModalGeneral('modal-mi-password')" class="btn-sec">Cancelar</button>
+                <button onclick="actualizarMiPassword()" class="btn-pri">Actualizar Clave</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
